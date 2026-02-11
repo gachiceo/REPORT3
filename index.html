@@ -1,0 +1,234 @@
+import React, { useState } from 'react';
+import { ChevronLeft, RotateCcw, Users, MessageSquare, Info, AlertCircle, Heart, Star, ShieldAlert, UserMinus } from 'lucide-react';
+
+const QUESTIONS = [
+  { id: 1, text: "지인이나 동료와 커피숍이나 식당에 갈 때 내가 먼저 권해서 가는 경우가 많다.", cat: 'A' },
+  { id: 2, text: "이야기하는 자리에서 남의 잘못을 지적하는 발언을 많이 하는 편이다.", cat: 'B' },
+  { id: 3, text: "사람을 만나거나 모임시 누군가 먼저 나에게 인사한다.", cat: 'C' },
+  { id: 4, text: "사회에서 작은 실패나 목표미달에 대해 부정적인 피드백을 받은 적이 있다.", cat: 'D' },
+  { id: 5, text: "휴일에 하루 종일 혼자 지내는 것이 편하고 누군가가 찾아오면 부담스럽다.", cat: 'E' },
+  { id: 6, text: "사람을 만나거나 (출근 시) 내가 먼저 인사한다.", cat: 'A' },
+  { id: 7, text: "후배나 동료에게 충고나 지적을 많이 하는 편이다.", cat: 'B' },
+  { id: 8, text: "지인이나 후배로부터 고맙다거나 위로 받는 일이 비교적 많다.", cat: 'C' },
+  { id: 9, text: "지난 반 년 동안 자신의 직접적인 책임이 아닌 일 때문에 책망 받았다고 느낀 일이 있다.", cat: 'D' },
+  { id: 10, text: "길을 가다가 아는 사람을 만났을 때 귀찮아서 모른척하거나 길을 돌아간 적이 있다.", cat: 'E' },
+  { id: 11, text: "어려운 일에 처한 사람을 너무 자주 도와줘서 주위로부터 '너무 참견 하지 말라'는 말을 듣는 일이 종종 있다.", cat: 'A' },
+  { id: 12, text: "상대방이 내 말대로 하지 않았을 때 그 자리에서 지적하는 편이다.", cat: 'B' },
+  { id: 13, text: "일의 달성여부와 상관없이 일하는 과정 자체의 노력을 인정 받아 격려해 주는 상사나 선배가 주위에 있다.", cat: 'C' },
+  { id: 14, text: "주변에 신경질적인 사람이 있어서 신경이 쓰인다.", cat: 'D' },
+  { id: 15, text: "대화 도중 다른 생각에 잠겨있다가 상대방의 질문으로 다시 정신차리는 경우가 많다.", cat: 'E' },
+  { id: 16, text: "직장이나 가정에서 남의 노고에 대해 위로, 감사 표현을 자주 한다.", cat: 'A' },
+  { id: 17, text: "식당에서 서비스가 나쁘면 그 즉시 불평을 이야기 하는 편이다.", cat: 'B' },
+  { id: 18, text: "회사에서나 가정에서 나의 수고에 대해 다른 사람으로부터 격려와 감사의 표시를 자주 받는다.", cat: 'C' },
+  { id: 19, text: "상사나 선배 중 보통 이상으로 엄격한 사람이 있어 당신을 힘들게 한다고 느낀 일이 최근 있었다.", cat: 'D' },
+  { id: 20, text: "식사를 혼자 하는 것도 괜찮다.", cat: 'E' },
+  { id: 21, text: "가족, 직장동료의 기념일, 생일을 기억했다가 축하해주는 편이다.", cat: 'A' },
+  { id: 22, text: "새치기 하거나 금연장소에서 흡연하는 사람을 보면 즉시 주의 준다.", cat: 'B' },
+  { id: 23, text: "매우 곤란한 문제에 직면했을 때 마음 놓고 상의할 수 있는 신뢰할만한 사람이 주위에 있다.", cat: 'C' },
+  { id: 24, text: "우리 가족은 남의 가족에 비해 서로가 너무 엄격하다고 느끼는 경우가 많다.", cat: 'D' },
+  { id: 25, text: "회식이나 모임에 사정이 생겨 불참하게 되면 오히려 잘됐다고 생각한다.", cat: 'E' }
+];
+
+const CATEGORY_MAP = {
+  A: { 
+    title: "긍정적으로 주는 것", 
+    icon: <Heart className="text-blue-500" size={20} />,
+    color: "text-blue-600", 
+    bg: "bg-blue-50",
+    description: "상대방에게 지지, 격려, 칭찬 등 긍정적인 에너지를 능동적으로 전달하는 영역입니다.",
+    interpretation: "이 점수가 높을수록 타인에게 따뜻하고 수용적인 태도를 보이며, 주변 사람들에게 긍정적인 영향을 미치는 활력소 역할을 합니다."
+  },
+  B: { 
+    title: "부정적으로 주는 것", 
+    icon: <AlertCircle className="text-indigo-500" size={20} />,
+    color: "text-indigo-600", 
+    bg: "bg-indigo-50",
+    description: "타인을 비판하거나 지적하며, 자신의 기준을 강하게 요구하는 영역입니다.",
+    interpretation: "이 점수가 높을수록 주장이 강하고 비판적인 성향을 보일 수 있습니다. 지나치면 타인에게 압박감을 주거나 관계에 갈등을 초래할 수 있습니다."
+  },
+  C: { 
+    title: "긍정적으로 받는 것", 
+    icon: <Star className="text-pink-500" size={20} />,
+    color: "text-pink-600", 
+    bg: "bg-pink-50",
+    description: "타인으로부터 인정, 위로, 도움 등 긍정적인 피드백을 받는 영역입니다.",
+    interpretation: "이 점수가 높을수록 주변 사람들로부터 신뢰와 사랑을 받고 있음을 의미하며, 사회적 지지망이 건강하게 형성되어 있음을 보여줍니다."
+  },
+  D: { 
+    title: "부정적으로 받는 것", 
+    icon: <ShieldAlert className="text-orange-500" size={20} />,
+    color: "text-orange-600", 
+    bg: "bg-orange-50",
+    description: "외부로부터 비난, 책망, 스트레스 등 부정적인 자극을 받는 영역입니다.",
+    interpretation: "이 점수가 높을수록 현재 주변 환경이나 대인관계에서 오는 심리적 압박감이 큽니다. 외부의 부정적 자극에 대한 대처가 필요한 상태입니다."
+  },
+  E: { 
+    title: "외부와 교환 부족", 
+    icon: <UserMinus className="text-yellow-600" size={20} />,
+    color: "text-yellow-700", 
+    bg: "bg-yellow-50",
+    description: "사회적 소통을 기피하거나 고립을 선택하는 경향을 나타내는 영역입니다.",
+    interpretation: "이 점수가 높을수록 대인관계에 에너지를 쓰기보다 혼자 있는 것을 편하게 느끼며, 외부와의 소통이 단절되어 있을 가능성이 큽니다."
+  }
+};
+
+const App = () => {
+  const [step, setStep] = useState('intro');
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [answers, setAnswers] = useState(Array(QUESTIONS.length).fill(null));
+
+  const handleAnswer = (value) => {
+    const newAnswers = [...answers];
+    newAnswers[currentIdx] = value;
+    setAnswers(newAnswers);
+
+    if (currentIdx < QUESTIONS.length - 1) {
+      setTimeout(() => setCurrentIdx(currentIdx + 1), 150);
+    }
+  };
+
+  const calculateResult = () => {
+    const totals = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+    answers.forEach((val, idx) => {
+      totals[QUESTIONS[idx].cat] += (val || 0);
+    });
+    return totals;
+  };
+
+  if (step === 'intro') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white rounded-3xl shadow-xl p-10 text-center">
+          <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg rotate-3">
+            <Users className="text-white w-8 h-8" />
+          </div>
+          <h1 className="text-2xl font-black text-gray-900 mb-2">대인관계기술 진단</h1>
+          <p className="text-gray-500 text-sm mb-8 leading-relaxed">
+            25개 문항을 통해 당신의 소통 방식을<br/>
+            5가지 영역으로 정밀 분석합니다.
+          </p>
+          <button 
+            onClick={() => setStep('test')}
+            className="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold text-lg hover:scale-105 active:scale-95 transition-all shadow-xl"
+          >
+            테스트 시작하기
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'test') {
+    const progress = ((currentIdx + 1) / QUESTIONS.length) * 100;
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col p-6">
+        <div className="max-w-md w-full mx-auto flex-1 flex flex-col">
+          <div className="flex items-center justify-between mb-8">
+            <button onClick={() => currentIdx > 0 && setCurrentIdx(currentIdx - 1)} className="p-2 text-gray-400">
+              <ChevronLeft size={24} />
+            </button>
+            <div className="flex-1 px-4">
+              <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
+                <div className="h-full bg-blue-600 transition-all duration-300" style={{ width: `${progress}%` }} />
+              </div>
+            </div>
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{currentIdx + 1} / 25</span>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 min-h-[220px] flex items-center justify-center mb-8">
+            <h2 className="text-xl font-bold text-gray-800 text-center leading-snug">
+              {QUESTIONS[currentIdx].text}
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {[
+              { label: '매우 그렇다', value: 2 },
+              { label: '가끔 그렇다', value: 1 },
+              { label: '그렇지 않다', value: 0 }
+            ].map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => {
+                  handleAnswer(opt.value);
+                  if (currentIdx === QUESTIONS.length - 1) setTimeout(() => setStep('result'), 400);
+                }}
+                className={`w-full py-5 rounded-2xl font-bold transition-all border-2 text-center ${
+                  answers[currentIdx] === opt.value 
+                  ? 'bg-blue-600 border-blue-600 text-white shadow-lg' 
+                  : 'bg-white border-gray-100 text-gray-600 hover:border-blue-100'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const results = calculateResult();
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-xl w-full mx-auto space-y-8 pb-10">
+        <header className="text-center">
+          <h1 className="text-2xl font-black text-gray-900">대인관계 진단 해석지</h1>
+          <p className="text-sm text-gray-400 mt-1">5가지 핵심 지표 분석 결과</p>
+        </header>
+
+        {/* Scoring Grid */}
+        <div className="grid grid-cols-1 gap-4">
+          {Object.entries(CATEGORY_MAP).map(([key, info]) => (
+            <div key={key} className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 overflow-hidden relative">
+              <div className="flex items-start gap-4 mb-4">
+                <div className={`p-3 rounded-2xl ${info.bg}`}>
+                  {info.icon}
+                </div>
+                <div className="flex-1">
+                  <div className="flex justify-between items-center mb-1">
+                    <h3 className={`font-bold text-lg ${info.color}`}>{info.title}</h3>
+                    <div className="text-right">
+                      <span className="text-2xl font-black text-gray-900">{results[key]}</span>
+                      <span className="text-xs text-gray-400 font-bold ml-1">/ 10</span>
+                    </div>
+                  </div>
+                  <div className="h-2 w-full bg-gray-100 rounded-full">
+                    <div 
+                      className={`h-full rounded-full ${info.color.replace('text', 'bg')}`}
+                      style={{ width: `${(results[key] / 10) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Detailed Interpretation */}
+              <div className="mt-4 pt-4 border-t border-gray-50">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <Info size={14} className="text-gray-400" />
+                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-tighter">분석 및 해석</span>
+                </div>
+                <p className="text-sm text-gray-700 leading-relaxed font-medium mb-2">
+                  {info.description}
+                </p>
+                <p className={`text-sm leading-relaxed p-3 rounded-xl ${info.bg} ${info.color} font-semibold`}>
+                  {info.interpretation}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <button 
+          onClick={() => { setAnswers(Array(QUESTIONS.length).fill(null)); setCurrentIdx(0); setStep('intro'); }}
+          className="w-full py-4 bg-gray-200 text-gray-600 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gray-300 transition-colors"
+        >
+          <RotateCcw size={18} /> 테스트 다시하기
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default App;
